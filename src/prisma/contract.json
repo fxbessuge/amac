@@ -151,6 +151,13 @@
           },
           "Photo": {
             "fields": {
+              "artistName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -159,6 +166,13 @@
                   "typeParams": {
                     "precision": 3
                   }
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -170,6 +184,27 @@
               },
               "imageUrl": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isOfficial": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "isPublished": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "technique": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -210,14 +245,29 @@
             },
             "storage": {
               "fields": {
+                "artistName": {
+                  "column": "artistName"
+                },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
                 },
                 "id": {
                   "column": "id"
                 },
                 "imageUrl": {
                   "column": "imageUrl"
+                },
+                "isOfficial": {
+                  "column": "isOfficial"
+                },
+                "isPublished": {
+                  "column": "isPublished"
+                },
+                "technique": {
+                  "column": "technique"
                 },
                 "title": {
                   "column": "title"
@@ -232,6 +282,13 @@
           },
           "User": {
             "fields": {
+              "activationToken": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -246,6 +303,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "emailVerified": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
@@ -327,11 +391,17 @@
             },
             "storage": {
               "fields": {
+                "activationToken": {
+                  "column": "activationToken"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
                 "email": {
                   "column": "email"
+                },
+                "emailVerified": {
+                  "column": "emailVerified"
                 },
                 "firstName": {
                   "column": "firstName"
@@ -486,6 +556,11 @@
             },
             "Photo": {
               "columns": {
+                "artistName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamp-date@1",
                   "dataType": "pg/timestamp",
@@ -498,6 +573,11 @@
                     "precision": 3
                   }
                 },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -507,6 +587,29 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "isOfficial": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "isPublished": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "technique": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "title": {
                   "codecId": "pg/text@1",
@@ -549,6 +652,11 @@
             },
             "User": {
               "columns": {
+                "activationToken": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamp-date@1",
                   "dataType": "pg/timestamp",
@@ -564,6 +672,15 @@
                 "email": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "emailVerified": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
                   "nullable": false
                 },
                 "firstName": {
@@ -671,7 +788,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3534e6774cf734137aca28fecf3abf4dc1f6ab2b7e9d52d990786192e0a5446b"
+    "storageHash": "b8cec3131c59336ff735802d74e026147bd5eb5e2ce8c0e8dd2d5f8cf05daef4"
   },
   "execution": {
     "executionHash": "0e22421afa66c682bd0f236a0a851dc29d75e3e2b703d1f4f4acf1c5f7dc1637",
