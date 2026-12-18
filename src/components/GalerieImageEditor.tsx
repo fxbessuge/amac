@@ -2,9 +2,13 @@
 
 
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import Cropper, { type Area, type Point } from "react-easy-crop";
 
+export type EditorMode = "rogner" | "recadrer" | "pivoter" | "redresser";
+
 type Props = {
+  mode: EditorMode;
   source: string;
   onCancel: () => void;
   onApply: (file: File) => void;

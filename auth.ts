@@ -6,7 +6,7 @@ import { db } from "@/src/prisma/db";
 
 type UserRole = "ADMIN" | "MEMBER";
 
-// Extension des types Auth.js
+// Extension des types Auth.js de l'utilisateur et de la session.
 declare module "next-auth" {
   interface User {
     role?: UserRole;
@@ -20,18 +20,10 @@ declare module "next-auth" {
   }
 }
 
-declare module "next-auth/jwt" {
-  interface JWT {
-    role?: UserRole;
-  }
-}
-
-export const {
-  handlers,
-  auth,
-  signIn,
-  signOut,
-} = NextAuth({
+// Le JWT standard accepte des attributs supplementaires.
+// Ne pas augmenter "next-auth/jwt" ici : ce sous-module n'est pas
+// resolu dans l'installation actuelle du projet.
+export const { handlers, auth, signIn, signOut } = NextAuth({
   session: {
     strategy: "jwt",
   },
@@ -59,10 +51,7 @@ export const {
         const email = credentials?.email;
         const password = credentials?.password;
 
-        if (
-          typeof email !== "string" ||
-          typeof password !== "string"
-        ) {
+        if (typeof email !== "string" || typeof password !== "string") {
           return null;
         }
 
@@ -76,25 +65,18 @@ export const {
           return null;
         }
 
-        const validPassword = await bcrypt.compare(
-          password,
-          user.passwordHash
-        );
-
+        const validPassword = await bcrypt.compare(password, user.passwordHash);
         if (!validPassword) {
           return null;
         }
 
-        // Le compte doit être activé.
+        // Le compte doit etre active.
         if (user.status !== "ACTIVE") {
           return null;
         }
 
-        // Seuls les rôles reconnus sont acceptés.
-        if (
-          user.role !== "ADMIN" &&
-          user.role !== "MEMBER"
-        ) {
+        // Seuls les roles reconnus sont acceptes.
+        if (user.role !== "ADMIN" && user.role !== "MEMBER") {
           return null;
         }
 
@@ -109,7 +91,7 @@ export const {
   ],
 
   callbacks: {
-    // Enregistrer le rôle dans le JWT.
+    // Enregistrer le role dans le JWT.
     async jwt({ token, user }) {
       if (user) {
         token.role = user.role;
@@ -118,13 +100,11 @@ export const {
       return token;
     },
 
-    // Exposer le rôle dans la session.
+    // Exposer le role dans la session.
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.sub ?? "";
-
-        session.user.role =
-          token.role === "ADMIN" ? "ADMIN" : "MEMBER";
+        session.user.role = token.role === "ADMIN" ? "ADMIN" : "MEMBER";
       }
 
       return session;
