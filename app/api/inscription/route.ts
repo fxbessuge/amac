@@ -2,15 +2,12 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/src/prisma/db";
 
-
-
 const MAX_BODY_BYTES = 4096;
 const MAX_PASSWORD_BYTES = 72;
 const ATTEMPTS = 5;
 const WINDOW_MS = 15 * 60 * 1000;
 
-// Protection simple pour le serveur de développement mono-processus.
-// En production multi-instance, utiliser un stockage partagé pour le rate limiting.
+// Limitation indicative par processus. Prévoir un stockage partagé si plusieurs instances.
 const windows = new Map<string, { count: number; until: number }>();
 
 function reply(message: string, status: number) {
@@ -20,10 +17,18 @@ function nonEmptyText(value: unknown, max = 100) {
   return typeof value === "string" ? value.trim().slice(0, max + 1) : "";
 }
 
+function allowedOrigin(origin: string | null): boolean {
+  if (!origin) return false;
+  const production = process.env.NODE_ENV === "production";
+  const allowed = production
+    ? ["https://amacmire.com", "https://www.amacmire.com"]
+    : ["http://localhost:3000", "http://127.0.0.1:3000"];
+  return allowed.includes(origin);
+}
+
 export async function POST(request: Request) {
   try {
-    const origin = request.headers.get("origin");
-    if (origin && origin !== new URL(request.url).origin) {
+    if (!allowedOrigin(request.headers.get("origin"))) {
       return reply("Origine de la demande non autorisée.", 403);
     }
     if (!(request.headers.get("content-type") ?? "").startsWith("application/json")) {
@@ -32,7 +37,6 @@ export async function POST(request: Request) {
     const claimedLength = Number(request.headers.get("content-length") || "0");
     if (claimedLength > MAX_BODY_BYTES) return reply("Données trop volumineuses.", 413);
 
-    // Limitation indicative par adresse transmise par le proxy.
     const ip = (request.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
     const now = Date.now();
     if (windows.size > 5000) {
@@ -83,7 +87,6 @@ export async function POST(request: Request) {
         emailVerified: false,
       });
     } catch (error) {
-      // La contrainte d'unicité en base reste nécessaire en cas d'inscriptions simultanées.
       const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
       if (code === "P2002" || code === "23505") return reply("Cette adresse email est déjà utilisée.", 409);
       throw error;
