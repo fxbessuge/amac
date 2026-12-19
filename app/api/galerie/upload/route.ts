@@ -11,9 +11,9 @@ const MAX_SIZE = 8 * 1024 * 1024;
 
 function isAllowedOrigin(origin: string | null): boolean {
   if (!origin) return false;
-  const allowedOrigins = process.env.NODE_ENV === "production"
-    ? ["https://amacmire.com", "https://www.amacmire.com"]
-    : ["http://localhost:3000", "http://127.0.0.1:3000"];
+const allowedOrigins = process.env.NODE_ENV === "production"
+  ? ["https://amacmire.com", "https://www.amacmire.com"]
+  : ["http://localhost:3000", "http://127.0.0.1:3000"];
   return allowedOrigins.includes(origin);
 }
 
