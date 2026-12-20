@@ -105,14 +105,13 @@ export async function POST(request: Request) {
 
     // Vérification de l'origine de la requête
     const origin = request.headers.get("origin");
-    const expectedOrigin = new URL(request.url).origin;
 
     const allowedOrigins =
-  process.env.NODE_ENV === "production"
-    ? ["https://amacmire.com", "https://www.amacmire.com"]
-    : ["http://localhost:3000", "http://127.0.0.1:3000"];
+      process.env.NODE_ENV === "production"
+        ? ["https://amacmire.com", "https://www.amacmire.com"]
+        : ["http://localhost:3000", "http://127.0.0.1:3000"];
 
-if (!origin || !allowedOrigins.includes(origin)) {
+    if (!origin || !allowedOrigins.includes(origin)) {
       return NextResponse.json(
         {
           success: false,
