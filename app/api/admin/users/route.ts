@@ -18,6 +18,21 @@ async function checkAdmin() {
   };
 }
 
+function isAllowedOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+
+  const allowed = new Set([
+    "https://amacmire.com",
+    "https://www.amacmire.com",
+  ]);
+  if (process.env.NODE_ENV !== "production") {
+    allowed.add("http://localhost:3000");
+    allowed.add("http://127.0.0.1:3000");
+  }
+  return allowed.has(origin);
+}
+
 export async function GET() {
   try {
     const access = await checkAdmin();
@@ -44,8 +59,7 @@ export async function PATCH(request: Request) {
     if (!access.authenticated) return response("Connexion nécessaire.", 401);
     if (!access.allowed) return response("Accès administrateur requis.", 403);
 
-    const origin = request.headers.get("origin");
-    if (origin && origin !== new URL(request.url).origin) return response("Origine non autorisée.", 403);
+    if (!isAllowedOrigin(request)) return response("Origine non autorisée.", 403);
     if (!(request.headers.get("content-type") ?? "").startsWith("application/json")) {
       return response("Format invalide.", 415);
     }
