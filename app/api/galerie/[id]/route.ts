@@ -25,9 +25,14 @@ export async function PATCH(request: Request, { params }: Context) {
       );
     }
 
+    // Vérifier l'origine publique autorisée, sans dépendre de request.url.
     const origin = request.headers.get("origin");
-    const expectedOrigin = new URL(request.url).origin;
-    if (origin !== expectedOrigin) {
+    const allowedOrigins =
+      process.env.NODE_ENV === "production"
+        ? ["https://amacmire.com", "https://www.amacmire.com"]
+        : ["http://localhost:3000", "http://127.0.0.1:3000"];
+
+    if (!origin || !allowedOrigins.includes(origin)) {
       return NextResponse.json(
         { success: false, message: "Origine non autorisée." },
         { status: 403 }
