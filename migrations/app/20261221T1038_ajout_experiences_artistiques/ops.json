@@ -1,0 +1,199 @@
+[
+  {
+    "id": "table.ArtisticExperience",
+    "label": "Create table \"ArtisticExperience\"",
+    "summary": "Creates table \"ArtisticExperience\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ArtisticExperience"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ArtisticExperience\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ArtisticExperience\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ArtisticExperience\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ArtisticExperience\"",
+        "sql": "CREATE TABLE \"public\".\"ArtisticExperience\" (\n  \"category\" text,\n  \"content\" text NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"experienceDate\" timestamp(3),\n  \"id\" text NOT NULL,\n  \"imageUrls\" text[] DEFAULT '{}',\n  \"isPublished\" bool DEFAULT false NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ArtisticExperience\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ArtisticExperience\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ArtisticExperience\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.ArtisticExperience.ArtisticExperience_isPublished_createdAt_idx",
+    "label": "Create index \"ArtisticExperience_isPublished_createdAt_idx\" on \"ArtisticExperience\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ArtisticExperience_isPublished_createdAt_idx",
+        "table": "ArtisticExperience"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ArtisticExperience_isPublished_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ArtisticExperience_isPublished_createdAt_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ArtisticExperience_isPublished_createdAt_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ArtisticExperience_isPublished_createdAt_idx\"",
+        "sql": "CREATE INDEX \"ArtisticExperience_isPublished_createdAt_idx\" ON \"public\".\"ArtisticExperience\" (\"isPublished\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ArtisticExperience_isPublished_createdAt_idx\" exists on \"ArtisticExperience\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ArtisticExperience_isPublished_createdAt_idx\"",
+          "i",
+          "I",
+          "\"public\".\"ArtisticExperience\"",
+          "btree",
+          "[\"isPublished\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ArtisticExperience.ArtisticExperience_userId_createdAt_idx",
+    "label": "Create index \"ArtisticExperience_userId_createdAt_idx\" on \"ArtisticExperience\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ArtisticExperience_userId_createdAt_idx",
+        "table": "ArtisticExperience"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ArtisticExperience_userId_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ArtisticExperience_userId_createdAt_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ArtisticExperience_userId_createdAt_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ArtisticExperience_userId_createdAt_idx\"",
+        "sql": "CREATE INDEX \"ArtisticExperience_userId_createdAt_idx\" ON \"public\".\"ArtisticExperience\" (\"userId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ArtisticExperience_userId_createdAt_idx\" exists on \"ArtisticExperience\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ArtisticExperience_userId_createdAt_idx\"",
+          "i",
+          "I",
+          "\"public\".\"ArtisticExperience\"",
+          "btree",
+          "[\"userId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ArtisticExperience.ArtisticExperience_userId_fkey",
+    "label": "Add foreign key \"ArtisticExperience_userId_fkey\" on \"ArtisticExperience\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ArtisticExperience_userId_fkey",
+        "table": "ArtisticExperience"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ArtisticExperience_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ArtisticExperience_userId_fkey",
+          "public",
+          "\"public\".\"ArtisticExperience\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ArtisticExperience_userId_fkey\" on \"ArtisticExperience\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ArtisticExperience_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ArtisticExperience\"\nADD CONSTRAINT \"ArtisticExperience_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ArtisticExperience_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ArtisticExperience_userId_fkey",
+          "public",
+          "\"public\".\"ArtisticExperience\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  }
+]

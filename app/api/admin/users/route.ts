@@ -21,11 +21,7 @@ async function checkAdmin() {
 function isAllowedOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false;
-
-  const allowed = new Set([
-    "https://amacmire.com",
-    "https://www.amacmire.com",
-  ]);
+  const allowed = new Set(["https://amacmire.com", "https://www.amacmire.com"]);
   if (process.env.NODE_ENV !== "production") {
     allowed.add("http://localhost:3000");
     allowed.add("http://127.0.0.1:3000");
@@ -40,7 +36,6 @@ export async function GET() {
     if (!access.allowed) return response("Accès administrateur requis.", 403);
 
     const users = await db.orm.public.User.all();
-    // Ne jamais envoyer passwordHash, activationToken ou autres secrets au navigateur.
     const members = users
       .map(({ id, firstName, lastName, email, role, status, createdAt }) => ({
         id, firstName, lastName, email, role, status, createdAt,
@@ -58,11 +53,8 @@ export async function PATCH(request: Request) {
     const access = await checkAdmin();
     if (!access.authenticated) return response("Connexion nécessaire.", 401);
     if (!access.allowed) return response("Accès administrateur requis.", 403);
-
     if (!isAllowedOrigin(request)) return response("Origine non autorisée.", 403);
-    if (!(request.headers.get("content-type") ?? "").startsWith("application/json")) {
-      return response("Format invalide.", 415);
-    }
+    if (!(request.headers.get("content-type") ?? "").startsWith("application/json")) return response("Format invalide.", 415);
     const body: unknown = await request.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) return response("Requête invalide.", 400);
     const { id, status } = body as { id?: unknown; status?: unknown };
@@ -78,5 +70,37 @@ export async function PATCH(request: Request) {
   } catch (error) {
     console.error("ADMIN USERS PATCH", error);
     return response("Impossible de modifier le statut.", 500);
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const access = await checkAdmin();
+    if (!access.authenticated) return response("Connexion nécessaire.", 401);
+    if (!access.allowed) return response("Accès administrateur requis.", 403);
+    if (!isAllowedOrigin(request)) return response("Origine non autorisée.", 403);
+    if (!(request.headers.get("content-type") ?? "").startsWith("application/json")) return response("Format invalide.", 415);
+
+    const body: unknown = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return response("Requête invalide.", 400);
+    const { id, confirmation } = body as { id?: unknown; confirmation?: unknown };
+    if (typeof id !== "string" || !id || id.length > 120) return response("Identifiant invalide.", 400);
+    if (confirmation !== "SUPPRIMER") return response("Confirmation manquante.", 400);
+    if (id === access.id) return response("Impossible de supprimer votre propre compte.", 403);
+
+    const member = await db.orm.public.User.where({ id }).first();
+    if (!member || member.role !== "MEMBER") return response("Adhérent introuvable ou protégé.", 404);
+
+    // Ne jamais effacer implicitement les œuvres d'un artiste.
+    const ownedPhoto = await db.orm.public.Photo.where({ userId: id }).first();
+    if (ownedPhoto) {
+      return response("Suppression refusée : cet adhérent possède des œuvres. Traitez-les d'abord pour éviter toute perte.", 409);
+    }
+
+    await db.orm.public.User.where({ id, role: "MEMBER" }).delete();
+    return NextResponse.json({ success: true, message: "Adhérent supprimé définitivement." });
+  } catch (error) {
+    console.error("ADMIN USERS DELETE", error);
+    return response("Impossible de supprimer cet adhérent.", 500);
   }
 }
