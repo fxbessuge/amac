@@ -11,8 +11,20 @@ async function memberId() {
 }
 function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  return !!origin && origin === new URL(request.url).origin;
+
+  const allowed = new Set([
+    "https://amacmire.com",
+    "https://www.amacmire.com",
+  ]);
+
+  if (process.env.NODE_ENV !== "production") {
+    allowed.add("http://localhost:3000");
+    allowed.add("http://127.0.0.1:3000");
+  }
+
+  return !!origin && allowed.has(origin);
 }
+
 function parseFields(raw: unknown) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const data = raw as Record<string, unknown>;
