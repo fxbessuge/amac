@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import GalerieImageEditor from "@/src/components/GalerieImageEditor";
 
 type Mode = "rogner" | "recadrer" | "pivoter" | "redresser";
@@ -7,6 +7,8 @@ type Photo = { id: string; title: string; description: string | null; technique:
 const blank = { title: "", description: "", technique: "", imageUrl: "", isPublished: false };
 export default function MesCreations() {
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({ ...blank });
   const [editing, setEditing] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -31,6 +33,17 @@ export default function MesCreations() {
     } catch (e) { setError(e instanceof Error ? e.message : "Erreur de chargement"); }
   }, []);
   useEffect(() => { void load(); }, [load]);
+  function chooseImage(next: File | null) {
+    if (!next) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(next.type)) {
+      setError("Format non pris en charge. Utilise une photo JPG, PNG ou WebP."); return;
+    }
+    if (next.size === 0 || next.size > 8 * 1024 * 1024) {
+      setError("La photographie doit faire 8 Mo maximum."); return;
+    }
+    setError(""); setMessage(""); setFile(next);
+    setMode(null); setSource("");
+  }
   function reset() { setEditing(null); setFile(null); setForm({ ...blank }); setMode(null); setSource(""); }
   function edit(photo: Photo) {
     setEditing(photo.id); setFile(null); setMode(null);
@@ -85,7 +98,15 @@ export default function MesCreations() {
       <label>Titre <input required maxLength={160} className={input} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></label>
       <label>Technique <input maxLength={100} className={input} value={form.technique} onChange={e => setForm({ ...form, technique: e.target.value })} /></label>
       <label>Description <textarea maxLength={2000} rows={3} className={input} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></label>
-      <label>Photographie (JPG, PNG ou WebP, 8 Mo maximum) <input type="file" accept="image/jpeg,image/png,image/webp" className={input} onChange={e => setFile(e.target.files?.[0] || null)} /></label>
+      <div>
+        <p className="font-medium">Photographie (JPG, PNG ou WebP, 8 Mo maximum)</p>
+        <div className="mt-2 flex flex-wrap gap-3">
+          <button type="button" disabled={busy} onClick={() => cameraRef.current?.click()} className="rounded-lg bg-indigo-700 px-4 py-3 font-semibold text-white disabled:opacity-50">📷 Prendre une photo</button>
+          <button type="button" disabled={busy} onClick={() => galleryRef.current?.click()} className="rounded-lg border border-indigo-300 bg-white px-4 py-3 font-semibold text-indigo-800 disabled:opacity-50">🖼️ Choisir une photo</button>
+        </div>
+        <input ref={cameraRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="Prendre une photo avec l'appareil photo" className="sr-only" onChange={e => { chooseImage(e.target.files?.[0] || null); e.target.value = ""; }} />
+        <input ref={galleryRef} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choisir une photo existante" className="sr-only" onChange={e => { chooseImage(e.target.files?.[0] || null); e.target.value = ""; }} />
+      </div>
       {(preview || form.imageUrl) && <img src={preview || form.imageUrl} alt="Aperçu de l’œuvre" className="max-h-64 w-auto rounded object-contain" />}
       {file && <p className="text-sm text-zinc-600">Image sélectionnée : {file.name}</p>}
       <div className="flex flex-wrap gap-2" aria-label="Retouches photographiques">

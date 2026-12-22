@@ -133,6 +133,22 @@ export default function AdminGaleriePage() {
     setNotice("Photographie retouchée : cliquez sur Enregistrer pour sauvegarder.");
   }
 
+  async function deleteDraft(photo: Photo) {
+    if (busy || photo.isPublished) return;
+    if (!window.confirm(`Supprimer définitivement le brouillon « ${photo.title} » ?`)) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const res = await fetch(`/api/galerie/${encodeURIComponent(photo.id)}`, { method: "DELETE" });
+      const data = await parseReply(res);
+      if (!res.ok || !data.success) throw new Error(data.message || "Suppression impossible.");
+      if (editId === photo.id) reset();
+      setNotice("Brouillon supprimé.");
+      await loadPhotos();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Erreur de suppression.");
+    } finally { setBusy(false); }
+  }
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy || denied) return;
@@ -290,6 +306,10 @@ export default function AdminGaleriePage() {
                         <div className="mt-4">
                           <button type="button" disabled={busy} onClick={() => editPhoto(photo)}
                             className="rounded-lg border border-blue-600 px-4 py-2 font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50">Modifier</button>
+                            {!photo.isPublished && (
+                              <button type="button" disabled={busy} onClick={() => void deleteDraft(photo)}
+                                className="ml-2 rounded-lg border border-red-500 px-4 py-2 font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">Supprimer le brouillon</button>
+                            )}
                         </div>
                       </div>
                     </article>

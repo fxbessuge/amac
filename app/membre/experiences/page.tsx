@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import GalerieImageEditor from "@/src/components/GalerieImageEditor";
 
@@ -10,6 +10,8 @@ const empty = (): Form => ({ title: "", content: "", category: "", experienceDat
 const input = "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900";
 export default function MesExperiences() {
   const [items, setItems] = useState<Experience[]>([]);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<Form>(empty);
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -92,7 +94,15 @@ export default function MesExperiences() {
       <label>Catégorie <select className={input} value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}><option value="">Non précisée</option>{["Exposition", "Stage", "Visite", "Rencontre", "Atelier", "Autre"].map(x => <option key={x}>{x}</option>)}</select></label>
       <label>Date de l'expérience <input type="date" className={input} value={form.experienceDate} onChange={e => setForm({ ...form, experienceDate: e.target.value })} /></label>
       <label>Votre récit <textarea required maxLength={10000} rows={8} className={input} value={form.content} onChange={e => setForm({ ...form, content: e.target.value })} /></label>
-      <label>Photographies (10 maximum, JPG/PNG/WebP, 8 Mo chacune) <input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy || form.imageUrls.length >= 10} className={input} onChange={e => { void addImages(e.target.files); e.target.value = ""; }} /></label>
+        <div>
+          <p className="font-medium">Photographies (10 maximum, JPG/PNG/WebP, 8 Mo chacune)</p>
+          <div className="mt-2 flex flex-wrap gap-3">
+            <button type="button" disabled={busy || form.imageUrls.length >= 10} onClick={() => cameraRef.current?.click()} className="rounded-lg bg-indigo-700 px-4 py-3 font-semibold text-white disabled:opacity-50">📷 Prendre une photo</button>
+            <button type="button" disabled={busy || form.imageUrls.length >= 10} onClick={() => galleryRef.current?.click()} className="rounded-lg border border-indigo-300 bg-white px-4 py-3 font-semibold text-indigo-800 disabled:opacity-50">🖼️ Choisir des photos</button>
+          </div>
+          <input ref={cameraRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="Prendre une photo" className="sr-only" onChange={e => { void addImages(e.target.files); e.target.value = ""; }} />
+          <input ref={galleryRef} type="file" multiple accept="image/jpeg,image/png,image/webp" aria-label="Choisir des photos existantes" className="sr-only" onChange={e => { void addImages(e.target.files); e.target.value = ""; }} />
+        </div>
       <div className="grid gap-4 sm:grid-cols-2">{form.imageUrls.map((url, index) => <div key={`${url}-${index}`} className="rounded-lg border p-2"><img src={url} alt={`Photographie ${index + 1}`} className="h-44 w-full object-contain bg-zinc-100" /><div className="mt-2 flex flex-wrap gap-2"><button type="button" disabled={busy} className="rounded border px-2 py-1 text-sm" onClick={() => setForm({ ...form, imageUrls: form.imageUrls.filter((_, i) => i !== index) })}>Retirer</button>{(["rogner", "recadrer", "pivoter", "redresser"] as Mode[]).map(next => <button key={next} type="button" disabled={busy} className="rounded border border-indigo-300 px-2 py-1 text-sm" onClick={() => { setImageIndex(index); setSource(url); setMode(next); }}>{next}</button>)}</div></div>)}</div>
       {mode && source && <GalerieImageEditor mode={mode} source={source} onCancel={() => { setMode(null); setSource(""); }} onApply={file => { void applyEdit(file); }} />}
       <label className="flex items-center gap-2"><input type="checkbox" checked={form.isPublished} onChange={e => setForm({ ...form, isPublished: e.target.checked })} /> Publier cette expérience</label>
