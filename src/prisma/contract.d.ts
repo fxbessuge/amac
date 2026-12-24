@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'7e2beface2f6bedb6a6d57540e58c33fd1cdc520cff1cdc7df544c98dbae1a0a'>;
+  StorageHashBase<'a95c29518b04bebe9289641c3bb678fff6732cbd02d35ce5a949156d29b05b95'>;
 export type ExecutionHash =
-  ExecutionHashBase<'d9edf8d31f01027588e6b289b856d9e4054ff57a0cadc09040b9bc63748a2764'>;
+  ExecutionHashBase<'ce354a1d9f0a57589d8acb84c0a588f7808c0bbbe613c54ee1e523b4e9e6851a'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -340,6 +340,22 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_BlogArticle = {
+    authorId: FieldOutputTypes['public']['BlogArticle']['authorId'];
+    category: FieldOutputTypes['public']['BlogArticle']['category'];
+    content: FieldOutputTypes['public']['BlogArticle']['content'];
+    coverImage: FieldOutputTypes['public']['BlogArticle']['coverImage'];
+    createdAt: FieldOutputTypes['public']['BlogArticle']['createdAt'];
+    excerpt: FieldOutputTypes['public']['BlogArticle']['excerpt'];
+    id: FieldOutputTypes['public']['BlogArticle']['id'];
+    isPublished: FieldOutputTypes['public']['BlogArticle']['isPublished'];
+    publishedAt: FieldOutputTypes['public']['BlogArticle']['publishedAt'];
+    slug: FieldOutputTypes['public']['BlogArticle']['slug'];
+    title: FieldOutputTypes['public']['BlogArticle']['title'];
+    updatedAt: FieldOutputTypes['public']['BlogArticle']['updatedAt'];
+    author: public_User;
+    readonly [RelationKeys]?: 'author';
+  };
   export type public_Event = {
     createdAt: FieldOutputTypes['public']['Event']['createdAt'];
     description: FieldOutputTypes['public']['Event']['description'];
@@ -382,14 +398,16 @@ export namespace Models {
     status: FieldOutputTypes['public']['User']['status'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     artisticExperiences: public_ArtisticExperience[];
+    blogArticles: public_BlogArticle[];
     photos: public_Photo[];
-    readonly [RelationKeys]?: 'artisticExperiences' | 'photos';
+    readonly [RelationKeys]?: 'artisticExperiences' | 'blogArticles' | 'photos';
   };
 }
 
 export declare const models: {
   public: {
     ArtisticExperience: Models.public_ArtisticExperience;
+    BlogArticle: Models.public_BlogArticle;
     Event: Models.public_Event;
     NewsletterSubscriber: Models.public_NewsletterSubscriber;
     Photo: Models.public_Photo;
@@ -510,6 +528,123 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ArtisticExperience';
                     readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly BlogArticle: {
+              columns: {
+                readonly authorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly content: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly coverImage: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly excerpt: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isPublished: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly publishedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly slug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'BlogArticle_category_idx';
+                  readonly columns: readonly ['category'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BlogArticle_isPublished_publishedAt_idx';
+                  readonly columns: readonly ['isPublished', 'publishedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BlogArticle_slug_key';
+                  readonly columns: readonly ['slug'];
+                  readonly unique: true;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BlogArticle';
+                    readonly columns: readonly ['authorId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -814,6 +949,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ArtisticExperience';
     };
+    readonly BlogArticle: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'BlogArticle';
+    };
     readonly Event: { readonly namespace: 'public' & NamespaceId; readonly model: 'Event' };
     readonly NewsletterSubscriber: {
       readonly namespace: 'public' & NamespaceId;
@@ -907,6 +1046,99 @@ type ContractBase = Omit<
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly BlogArticle: {
+            readonly fields: {
+              readonly authorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly category: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly content: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly coverImage: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly excerpt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isPublished: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly publishedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly author: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['authorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'BlogArticle';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly authorId: { readonly column: 'authorId' };
+                readonly category: { readonly column: 'category' };
+                readonly content: { readonly column: 'content' };
+                readonly coverImage: { readonly column: 'coverImage' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly excerpt: { readonly column: 'excerpt' };
+                readonly id: { readonly column: 'id' };
+                readonly isPublished: { readonly column: 'isPublished' };
+                readonly publishedAt: { readonly column: 'publishedAt' };
+                readonly slug: { readonly column: 'slug' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -1143,6 +1375,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly blogArticles: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BlogArticle';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['authorId'];
+                };
+              };
               readonly photos: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1237,6 +1480,43 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'ArtisticExperience';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'BlogArticle';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'BlogArticle';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'BlogArticle';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

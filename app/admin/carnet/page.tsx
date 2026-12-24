@@ -1,0 +1,11 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+type Article = { id: string; title: string; slug: string; category: string | null; isPublished: boolean; createdAt: string };
+export default function CarnetAdmin() {
+  const [items,setItems] = useState<Article[]>([]); const [error,setError] = useState(""); const [busy,setBusy] = useState(false);
+  const load = useCallback(async () => { try { const r = await fetch("/api/admin/carnet", { cache: "no-store" }); const d = await r.json(); if (!r.ok) throw new Error(d.message); setItems(d.articles || []); setError(""); } catch(e) { setError(e instanceof Error ? e.message : "Erreur"); } }, []);
+  useEffect(() => { void load(); },[load]);
+  async function remove(a: Article) { if (!confirm(`Supprimer définitivement « ${a.title} » ?`)) return; setBusy(true); try { const r = await fetch(`/api/admin/carnet/${encodeURIComponent(a.id)}`, { method: "DELETE" }); const d = await r.json(); if (!r.ok) throw new Error(d.message); await load(); } catch(e) { setError(e instanceof Error ? e.message : "Erreur"); } finally { setBusy(false); } }
+  return <main className="mx-auto max-w-5xl px-4 py-10 text-slate-900"><div className="flex flex-wrap justify-between gap-4"><div><h1 className="text-3xl font-bold">Le Carnet de l'AMAC</h1><p className="mt-2 text-slate-600">Gérer les articles et brouillons.</p></div><Link className="rounded-lg bg-indigo-700 px-5 py-3 font-semibold text-white" href="/admin/carnet/nouveau">+ Nouvel article</Link></div>{error && <p role="alert" className="my-5 rounded bg-red-100 p-3 text-red-800">{error}</p>}<div className="mt-8 space-y-3">{items.map(a => <article key={a.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-white p-5"><div><h2 className="text-lg font-semibold">{a.title}</h2><p className="text-sm text-slate-600">{a.category || "Sans catégorie"} · {a.isPublished ? "Publié" : "Brouillon"} · /carnet/{a.slug}</p></div><div className="flex gap-2"><Link className="rounded border px-4 py-2" href={`/admin/carnet/${a.id}`}>Modifier</Link><button disabled={busy} onClick={() => void remove(a)} className="rounded border border-red-400 px-4 py-2 text-red-700 disabled:opacity-50">Supprimer</button></div></article>)}{!items.length && !error && <p>Aucun article pour le moment.</p>}</div></main>;
+}

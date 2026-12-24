@@ -12,12 +12,14 @@ const menuItems = [
   { label: "Ateliers", href: "/ateliers" },
   { label: "Agenda", href: "/agenda" },
   { label: "Galerie", href: "/galerie" },
+  { label: "Le Carnet", href: "/carnet" },
   { label: "Créations des adhérents", href: "/creations" },
 ];
 const adminItems = [
   { label: "🏠 Tableau de bord", href: "/admin" },
   { label: "👥 Gestion des membres", href: "/admin/users" },
   { label: "🖼️ Galerie officielle", href: "/admin/galerie" },
+  { label: "📚 Gérer le Carnet", href: "/admin/carnet" },
   { label: "📅 Gestion des événements", href: "/admin/events" },
 ];
 const memberItems = [

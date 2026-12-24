@@ -1,0 +1,247 @@
+[
+  {
+    "id": "table.BlogArticle",
+    "label": "Create table \"BlogArticle\"",
+    "summary": "Creates table \"BlogArticle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BlogArticle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BlogArticle\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BlogArticle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BlogArticle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BlogArticle\"",
+        "sql": "CREATE TABLE \"public\".\"BlogArticle\" (\n  \"authorId\" text NOT NULL,\n  \"category\" text,\n  \"content\" jsonb NOT NULL,\n  \"coverImage\" text,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"excerpt\" text,\n  \"id\" text NOT NULL,\n  \"isPublished\" bool DEFAULT false NOT NULL,\n  \"publishedAt\" timestamp(3),\n  \"slug\" text NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BlogArticle\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"BlogArticle\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BlogArticle\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.BlogArticle.BlogArticle_category_idx",
+    "label": "Create index \"BlogArticle_category_idx\" on \"BlogArticle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BlogArticle_category_idx",
+        "table": "BlogArticle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BlogArticle_category_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BlogArticle_category_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BlogArticle_category_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BlogArticle_category_idx\"",
+        "sql": "CREATE INDEX \"BlogArticle_category_idx\" ON \"public\".\"BlogArticle\" (\"category\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BlogArticle_category_idx\" exists on \"BlogArticle\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BlogArticle_category_idx\"",
+          "i",
+          "I",
+          "\"public\".\"BlogArticle\"",
+          "btree",
+          "[\"category\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BlogArticle.BlogArticle_isPublished_publishedAt_idx",
+    "label": "Create index \"BlogArticle_isPublished_publishedAt_idx\" on \"BlogArticle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BlogArticle_isPublished_publishedAt_idx",
+        "table": "BlogArticle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BlogArticle_isPublished_publishedAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BlogArticle_isPublished_publishedAt_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BlogArticle_isPublished_publishedAt_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BlogArticle_isPublished_publishedAt_idx\"",
+        "sql": "CREATE INDEX \"BlogArticle_isPublished_publishedAt_idx\" ON \"public\".\"BlogArticle\" (\"isPublished\", \"publishedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BlogArticle_isPublished_publishedAt_idx\" exists on \"BlogArticle\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BlogArticle_isPublished_publishedAt_idx\"",
+          "i",
+          "I",
+          "\"public\".\"BlogArticle\"",
+          "btree",
+          "[\"isPublished\",\"publishedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BlogArticle.BlogArticle_slug_key",
+    "label": "Create index \"BlogArticle_slug_key\" on \"BlogArticle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BlogArticle_slug_key",
+        "table": "BlogArticle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BlogArticle_slug_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BlogArticle_slug_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BlogArticle_slug_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BlogArticle_slug_key\"",
+        "sql": "CREATE UNIQUE INDEX \"BlogArticle_slug_key\" ON \"public\".\"BlogArticle\" (\"slug\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BlogArticle_slug_key\" exists on \"BlogArticle\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BlogArticle_slug_key\"",
+          "i",
+          "I",
+          "\"public\".\"BlogArticle\"",
+          "btree",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BlogArticle.BlogArticle_authorId_fkey",
+    "label": "Add foreign key \"BlogArticle_authorId_fkey\" on \"BlogArticle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BlogArticle_authorId_fkey",
+        "table": "BlogArticle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BlogArticle_authorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BlogArticle_authorId_fkey",
+          "public",
+          "\"public\".\"BlogArticle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"BlogArticle_authorId_fkey\" on \"BlogArticle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BlogArticle_authorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BlogArticle\"\nADD CONSTRAINT \"BlogArticle_authorId_fkey\"\nFOREIGN KEY (\"authorId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BlogArticle_authorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "BlogArticle_authorId_fkey",
+          "public",
+          "\"public\".\"BlogArticle\"",
+          "f",
+          "[\"authorId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  }
+]
